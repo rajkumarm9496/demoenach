@@ -1,0 +1,90 @@
+<div class="app">
+  <app-sidebar active="company"></app-sidebar>
+
+  <main>
+    <app-header [pageTitle]="pageTitle"></app-header>
+    <div class="breadcrumb"><a routerLink="/company-view" style="color:inherit;">Company details</a> <span class="cur">{{ breadcrumbCurrent }}</span></div>
+
+    <form class="card wizard" [formGroup]="form" (ngSubmit)="submit()">
+      <p class="intro">{{ currentStep === 1 ? "Create your company profile to get started — this takes about two minutes." : "Create your company profile to get started." }}</p>
+
+      <ng-container *ngIf="currentStep === 1">
+        <div class="row">
+          <div class="row-head">
+            <div class="row-title">Tax appliances</div>
+            <div class="row-sub">Submit your KYC details.</div>
+          </div>
+          <div class="field-grid">
+            <app-form-field label="GSTIN (optional)" [control]="form.controls['gstin']" placeholder="15-character GST identification number" maxLength="15" uppercase full></app-form-field>
+            <app-form-field label="PAN no" [control]="form.controls['pan']" placeholder="10-character PAN" maxLength="10" uppercase required></app-form-field>
+            <app-form-field label="TAN number" [control]="form.controls['tan']" placeholder="Optional" maxLength="10" uppercase></app-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-head">
+            <div class="row-title">Company information</div>
+            <div class="row-sub">Provide your company's basic information.</div>
+          </div>
+          <div class="field-grid">
+            <app-form-field label="Company name" [control]="form.controls['companyName']" placeholder="Registered company name" required></app-form-field>
+            <app-form-field label="Business types" type="select" [control]="form.controls['businessType']" [options]="businessTypeOptions" placeholder="Select the business types" required></app-form-field>
+            <app-form-field label="Type of organisation" type="select" [control]="form.controls['orgType']" [options]="orgTypeOptions" placeholder="Select the organisation type" required></app-form-field>
+            <app-form-field label="Line of business" [control]="form.controls['lineOfBusiness']" placeholder="e.g. Retail lending" required></app-form-field>
+            <app-form-field label="Establishment year" type="date" [control]="form.controls['establishmentYear']" [maxDate]="today" required></app-form-field>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="currentStep === 2">
+        <div class="row">
+          <div class="row-head">
+            <div class="row-title">Contact Details</div>
+            <div class="row-sub">Provide your company contact details.</div>
+          </div>
+          <div class="field-grid">
+            <app-form-field label="Email" type="email" [control]="form.controls['email']" required></app-form-field>
+            <app-form-field label="Mobile Number" type="tel" [control]="form.controls['mobile']" maxLength="10" required></app-form-field>
+            <app-form-field label="Website URL" [control]="form.controls['websiteUrl']" full></app-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-head">
+            <div class="row-title">Address Details</div>
+            <div class="row-sub">Provide your company address details.</div>
+          </div>
+          <div class="field-grid">
+            <app-form-field label="Flat no" [control]="form.controls['flatNo']" required></app-form-field>
+            <app-form-field label="Premise" [control]="form.controls['premise']" required></app-form-field>
+            <app-form-field label="Street" [control]="form.controls['street']" required></app-form-field>
+            <app-form-field label="Area" [control]="form.controls['area']" required></app-form-field>
+            <app-form-field label="City" [control]="form.controls['city']" required></app-form-field>
+            <app-form-field label="State" type="select" [control]="form.controls['state']" [options]="stateOptions" placeholder="Select the State" required></app-form-field>
+            <app-form-field label="Country" [control]="form.controls['country']" required></app-form-field>
+            <app-form-field label="Pincode" [control]="form.controls['pincode']" maxLength="6" required></app-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-head">
+            <div class="row-title">Additional Information</div>
+            <div class="row-sub">Provide your contact details for further communication.</div>
+          </div>
+          <div class="field-grid">
+            <app-form-field type="checkbox" [control]="form.controls['missedCall']" message="Missed Call" full></app-form-field>
+          </div>
+        </div>
+      </ng-container>
+
+      <div class="actions">
+        <button class="btn btn-ghost" type="button" (click)="goBack()">Back</button>
+        <div class="stepper">
+          Step {{ currentStep }} of 2
+          <span class="dot" [class.on]="currentStep === 1"></span><span class="dot" [class.on]="currentStep === 2"></span>
+        </div>
+        <button class="btn btn-primary" type="submit">{{ nextButtonLabel }}</button>
+      </div>
+    </form>
+  </main>
+</div>

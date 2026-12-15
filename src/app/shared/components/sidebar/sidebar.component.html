@@ -1,0 +1,65 @@
+<aside class="sidebar">
+  <nav class="primary">
+    <a class="nav-item" [class.active]="active === 'dashboard'" routerLink="/dashboard">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      Dashboard
+    </a>
+
+    <a class="nav-item" [class.active]="active === 'company'" routerLink="/company-view">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+      Company details
+    </a>
+    <div class="nav-sub" *ngIf="active === 'company'">
+      <a routerLink="/company-add" routerLinkActive="current">Add company</a>
+      <a routerLink="/company-view" routerLinkActive="current">View company</a>
+    </div>
+
+    <a class="nav-item" [class.active]="active === 'merchant'" routerLink="/merchant-view">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9 12 4l9 5v2H3z"/><path d="M5 11v8M19 11v8M9 11v8M15 11v8"/></svg>
+      Merchant details
+    </a>
+    <div class="nav-sub" *ngIf="active === 'merchant'">
+      <a routerLink="/merchant-add" routerLinkActive="current">Add merchant</a>
+      <a routerLink="/merchant-view" routerLinkActive="current">View merchant</a>
+    </div>
+
+    <a class="nav-item" [class.active]="active === 'mandate'" routerLink="/mandate-emandate">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="m9 12 2 2 4-4"/></svg>
+      Mandate registration
+    </a>
+    <div class="nav-sub" *ngIf="active === 'mandate'">
+      <a routerLink="/mandate-emandate" routerLinkActive="current">E-Mandate</a>
+      <a routerLink="/mandate-bulk" routerLinkActive="current">Bulk E-Mandate</a>
+      <a routerLink="/mandate-physical" routerLinkActive="current">Physical mandate</a>
+      <a routerLink="/mandate-esign" routerLinkActive="current">E-Sign</a>
+      <a routerLink="/mandate-dashboard" routerLinkActive="current">Mandate dashboard</a>
+    </div>
+
+    <a class="nav-item" [class.active]="active === 'presentation'" routerLink="/presentation-notification">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-8 4 16 2-8h6"/></svg>
+      Mandate presentation
+    </a>
+    <div class="nav-sub" *ngIf="active === 'presentation'">
+      <a routerLink="/presentation-notification" routerLinkActive="current" [routerLinkActiveOptions]="{exact:true}" style="display:flex;align-items:center;">Mandate presentation <span class="nav-badge" *ngIf="missedCallUnreadCount > 0">{{ missedCallUnreadCount }}</span></a>
+      <a routerLink="/presentation-report" routerLinkActive="current">Presented report</a>
+      <a routerLink="/presentation-ccr" routerLinkActive="current" style="display:flex;align-items:center;">Customer Collection Request <span class="nav-badge" *ngIf="ccrUnreadCount > 0">{{ ccrUnreadCount }}</span></a>
+    </div>
+
+    <a class="nav-item" [class.active]="active === 'services'" routerLink="/setup-vanghee">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9c.2.6.7 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+      Services
+    </a>
+    <div class="nav-sub" *ngIf="active === 'services'">
+      <a routerLink="/setup-vanghee" routerLinkActive="current">Setup Vanghee 2.0</a>
+      <a routerLink="/location-management" routerLinkActive="current">Location Management</a>
+      <a routerLink="/user-creation" routerLinkActive="current">User Creation</a>
+    </div>
+  </nav>
+
+  <div class="sidebar-foot">
+    <a class="nav-item" (click)="signOut()" style="color:#9CA3D8;cursor:pointer;">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3M21 4v16"/></svg>
+      Sign out
+    </a>
+  </div>
+</aside>

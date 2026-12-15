@@ -1,0 +1,128 @@
+<div class="app">
+  <app-sidebar active="mandate"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Mandate dashboard"></app-header>
+    <div class="breadcrumb"><a routerLink="/mandate-emandate" style="color:inherit;">Mandate registration</a> <span class="cur">/ Mandate dashboard</span></div>
+
+    <div class="toolbar">
+      <div class="segmented">
+        <button [class.on]="segment === 'nach'" (click)="setSegment('nach')">Nach details</button>
+        <button [class.on]="segment === 'physical'" (click)="setSegment('physical')">Physical Nach details</button>
+      </div>
+      <div class="icon-btn lg" title="Download">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v13m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>
+      </div>
+      <div class="view-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16v-4M12 8h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        Tap a row to see the full record — nothing's hidden, just tucked away
+      </div>
+    </div>
+
+    <div class="filters" [formGroup]="filtersForm">
+      <app-form-field label="Filter by" type="select" [control]="filtersForm.controls['filterBy']" [options]="filterOptions"></app-form-field>
+      <app-form-field label="Search" [control]="filtersForm.controls['search']" placeholder="Customer, UMRN, application no…" searchAction></app-form-field>
+      <app-form-field label="From date" type="date" [control]="filtersForm.controls['fromDate']" required></app-form-field>
+      <app-form-field label="To date" type="date" [control]="filtersForm.controls['toDate']" required></app-form-field>
+    </div>
+
+    <div class="table-card">
+      <div class="t-head">
+        <span></span>
+        <span>Customer</span>
+        <span>Bank</span>
+        <span>Amount range</span>
+        <span>Mandate period</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+
+      <ng-container *ngFor="let r of filteredRecords">
+        <div class="t-row" [class.open]="r.open" (click)="toggleDetail(r)">
+          <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 6l6 6-6 6"/></svg>
+          <div>
+            <div class="cust">{{ r.customer }}</div>
+            <div class="sub">{{ r.applicationNo }}</div>
+          </div>
+          <div>{{ r.bank }}</div>
+          <div>{{ r.min }} – {{ r.max }}</div>
+          <div>{{ r.start }} → {{ r.end }}</div>
+          <div><app-status-badge [status]="r.status" [label]="r.statusLabel"></app-status-badge></div>
+          <div class="row-actions">
+            <ng-container *ngIf="r.status === 'success'; else normalActions">
+              <button title="Edit" [disabled]="!r.editable" (click)="$event.stopPropagation(); goToEditMandate(r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button title="View" (click)="$event.stopPropagation(); toggleDetail(r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button title="Show QR" (click)="$event.stopPropagation(); showQr(r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v.01"/></svg>
+              </button>
+            </ng-container>
+            <ng-template #normalActions>
+              <button title="Edit" [disabled]="!r.editable" (click)="$event.stopPropagation(); goToEditMandate(r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button title="View" (click)="$event.stopPropagation(); toggleDetail(r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button [title]="r.status === 'blocked' ? 'Unblock' : 'Block'" class="danger" (click)="$event.stopPropagation(); toggleBlockMandate(r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5 5 14 14"/></svg>
+              </button>
+              <button [title]="r.flagged ? 'Unflag' : 'Flag'" [class.flag-active]="r.flagged" (click)="$event.stopPropagation(); toggleFlagMandate(r)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 16h.01"/><path d="M10.3 3.9 2.7 17a1.8 1.8 0 0 0 1.6 2.7h15.4a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/></svg>
+              </button>
+            </ng-template>
+          </div>
+        </div>
+        <div class="detail" [class.show]="r.open">
+          <div class="detail-grid">
+            <div class="d-item"><div class="d-label">Sponsor bank</div><div class="d-value">{{ r.sponsorBank }}</div></div>
+            <div class="d-item"><div class="d-label">Location</div><div class="d-value">{{ r.location }}</div></div>
+            <div class="d-item"><div class="d-label">Utility code</div><div class="d-value">{{ r.utilityCode }}</div></div>
+            <div class="d-item"><div class="d-label">Created at</div><div class="d-value">{{ r.createdAt }}</div></div>
+            <div class="d-item"><div class="d-label">UMRN</div><div class="d-value" [class.link]="r.umrn.startsWith('Y')">{{ r.umrn }}</div></div>
+            <div class="d-item"><div class="d-label">Reference no</div><div class="d-value">{{ r.referenceNo }}</div></div>
+            <div class="d-item"><div class="d-label">No. of skips</div><div class="d-value">{{ r.noOfSkip }}</div></div>
+            <div class="d-item"><div class="d-label">Auth mode</div><div class="d-value">{{ r.authMode }}</div></div>
+          </div>
+        </div>
+      </ng-container>
+
+      <div class="pagination">
+        Rows:
+        <select><option>5</option></select>
+        <span class="nav-arrow">Prev</span>
+        <span>1 / 1</span>
+        <span class="nav-arrow">Next</span>
+        <span class="total">Total: {{ filteredRecords.length }}</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<app-confirmation-dialog
+  [open]="confirmDialogOpen"
+  [title]="confirmIsBlock ? 'Block mandate' : 'Unblock mandate'"
+  [message]="confirmMessage"
+  [danger]="confirmIsBlock"
+  confirmLabel="Yes, continue"
+  (confirmed)="onConfirmBlockToggle()"
+  (cancelled)="closeConfirmDialog()"
+></app-confirmation-dialog>
+
+<div class="modal-overlay open" *ngIf="qrModalOpen">
+  <div class="modal-card qr-modal">
+    <div class="modal-close" (click)="closeQrModal()">✕</div>
+    <h2 class="modal-title qr-modal-title">Mandate QR</h2>
+    <div class="qr-grid">
+      <div class="qr-cell" *ngFor="let on of qrCells" [class.on]="on"></div>
+    </div>
+    <div class="qr-meta">
+      <div class="qr-meta-row"><span>Customer</span><b>{{ qrRecord?.customer }}</b></div>
+      <div class="qr-meta-row"><span>Reference no</span><b>{{ qrRecord?.referenceNo }}</b></div>
+    </div>
+    <div class="qr-hint">Scan this code in the customer's banking app to view the mandate.</div>
+  </div>
+</div>

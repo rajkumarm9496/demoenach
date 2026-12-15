@@ -1,0 +1,46 @@
+<div class="app">
+  <app-sidebar active="presentation"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Mandate presentation"></app-header>
+    <div class="breadcrumb"><a routerLink="/presentation-notification" style="color:inherit;">Mandate presentation</a> <span class="cur">/ Today collection</span></div>
+
+    <div class="page-head">
+      <div>
+        <div class="h2">Today's collection</div>
+        <div class="h2-sub">Mandates due today, ready to present for collection</div>
+      </div>
+      <div class="segmented">
+        <a routerLink="/presentation-notification">
+          <button type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            Collection notification
+          </button>
+        </a>
+        <button class="on" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          Today collection
+        </button>
+      </div>
+    </div>
+
+    <div class="chips">
+      <div class="chip" [class.on]="activeFilter === 'all'" (click)="setFilter('all')">All</div>
+      <div class="chip" [class.on]="activeFilter === 'missed'" (click)="setFilter('missed')" style="display:flex;align-items:center;gap:7px;">Missed-call given <span class="chip-count" *ngIf="missedCount > 0">{{ missedCount }}</span></div>
+    </div>
+
+    <app-table
+      [colList]="columns"
+      [rowData]="visibleRecords"
+      [showCheckboxColumn]="true"
+      [actionFlag]="false"
+      [showDateFilter]="false"
+      (ejectSelectedRows)="onSelectedRowsChange($event)"
+    ></app-table>
+
+    <div class="footer-bar">
+      <button class="btn btn-ghost" type="button">Back</button>
+      <button class="btn btn-primary" type="button" [disabled]="checkedCount === 0">Collect now</button>
+    </div>
+  </main>
+</div>

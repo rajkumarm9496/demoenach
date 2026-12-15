@@ -1,0 +1,98 @@
+<div class="app">
+  <app-sidebar active="mandate"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Bulk E-Mandate"></app-header>
+    <div class="breadcrumb"><a routerLink="/mandate-emandate" style="color:inherit;">Mandate registration</a> <span class="cur">/ Bulk E-Mandate</span></div>
+
+    <div class="upload-summary">
+      <div class="us-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <div class="us-text"><b>Enach_Bulk_Upload_Template.xlsx</b> uploaded successfully — {{ bulkRows.length }} of {{ bulkRows.length }} rows validated, ready for registration.</div>
+      <div class="us-meta">
+        <div><span class="n">{{ bulkRows.length }}</span><span class="l">Rows read</span></div>
+        <div><span class="n" style="color:var(--green);">{{ bulkRows.length }}</span><span class="l">Valid</span></div>
+        <div><span class="n" style="color:#C0392B;">0</span><span class="l">Errors</span></div>
+      </div>
+    </div>
+
+    <app-table
+      [colList]="columns"
+      [rowData]="bulkRows"
+      emptyMessage="No rows in this batch"
+      [showUpload]="true"
+      [showDownload]="true"
+      downloadUrl="assets/xl-templates/Enach Bulk Upload Template.xlsx"
+      downloadFileName="Enach Bulk Upload Template.xlsx"
+      [showDateFilter]="true"
+      [showCheckboxColumn]="true"
+      [showBulkUploadButton]="true"
+      bulkUploadLabel="Bulk Submit"
+      [action]="actions"
+      (ejectClickUpload)="openUploadModal()"
+      (ejectActionType)="onActionType($event)"
+      (ejectBulkUploadIds)="onBulkUploadIds($event)"
+    ></app-table>
+  </main>
+</div>
+
+<!-- Upload modal -->
+<div class="modal-overlay" [class.open]="uploadModalOpen" (click)="$event.target === $event.currentTarget && closeUploadModal()">
+  <div class="modal-card">
+    <button class="modal-close" (click)="closeUploadModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <div class="dropzone">
+      <div class="dropzone-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+      </div>
+      <h3>Drag and drop file to import</h3>
+
+      <form [formGroup]="uploadForm" class="dz-form">
+        <div class="dz-field">
+          <app-form-field type="select" searchable [options]="locationOptions" placeholder="Select Location" [control]="uploadForm.controls['location']" required></app-form-field>
+        </div>
+        <div class="dz-field">
+          <app-form-field type="select" searchable [options]="merchantOptions" placeholder="Select Merchant" [control]="uploadForm.controls['merchant']" required></app-form-field>
+        </div>
+      </form>
+
+      <button class="choose-file-btn" type="button" (click)="chooseFile()">Choose File</button>
+      <input #fileInput type="file" accept=".xlsx" style="display:none" (change)="onFileSelected($event)">
+      <div class="dz-note">Maximum File Size: 25 MB &bull; File Format: xlsx.</div>
+    </div>
+
+    <div class="modal-foot">
+      Download a <a href="assets/xl-templates/Enach Bulk Upload Template.xlsx" download="Enach Bulk Upload Template.xlsx">sample xlxs file</a> and compare it to your import file to ensure you have the file perfect for the import.
+    </div>
+  </div>
+</div>
+
+<!-- Edit bulk row modal -->
+<div class="modal-overlay" [class.open]="editBulkOpen">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-close" (click)="closeEditBulkRow()">✕</div>
+    <h2 class="modal-title">Edit mandate row</h2>
+    <form [formGroup]="editForm" (ngSubmit)="saveEditBulkRow()">
+      <app-form-field label="Collection amount" [control]="editForm.controls['collection']" required></app-form-field>
+      <app-form-field label="Maximum amount" [control]="editForm.controls['maxAmount']" required></app-form-field>
+      <app-form-field label="End date" [control]="editForm.controls['endDate']" required></app-form-field>
+      <div class="edit-actions">
+        <div class="btn-ghost" (click)="closeEditBulkRow()">Cancel</div>
+        <button class="btn-save" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-confirmation-dialog
+  [open]="confirmDialogOpen"
+  [title]="confirmTitle"
+  [message]="confirmMessage"
+  [danger]="confirmIsDanger"
+  confirmLabel="Yes, continue"
+  (confirmed)="onConfirmAction()"
+  (cancelled)="closeConfirmDialog()"
+></app-confirmation-dialog>

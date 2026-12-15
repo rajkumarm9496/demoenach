@@ -1,0 +1,28 @@
+.app-modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(50,55,70,0.55);z-index:100;
+  align-items:flex-start;justify-content:center;overflow-y:auto;padding:48px 20px;
+}
+.app-modal-overlay.open{display:flex;}
+
+.app-modal-card{
+  background:var(--surface);border-radius:var(--radius-l);width:100%;
+  padding:32px 28px 28px;box-shadow:var(--shadow-l);position:relative;
+}
+.app-modal-close{
+  position:absolute;top:18px;right:18px;width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--danger);
+  cursor:pointer;background:#fff;border:none;
+}
+.app-modal-close:hover{background:var(--danger-tint);}
+
+.app-modal-title{
+  font-family:'Space Grotesk';font-size:22px;font-weight:700;color:var(--teal-deep);
+  text-align:center;margin:0 0 22px;
+}
+
+.app-modal-body{}
+
+.app-modal-footer{
+  display:flex;justify-content:flex-end;gap:10px;
+}
+.app-modal-footer:empty{display:none;}

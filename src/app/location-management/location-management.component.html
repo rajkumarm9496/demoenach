@@ -1,0 +1,29 @@
+<div class="app">
+  <app-sidebar active="services"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Location Management"></app-header>
+    <div class="breadcrumb">Location Management</div>
+
+    <form class="card" [formGroup]="form" (ngSubmit)="saveLocation()">
+      <h2 class="card-title">Branch Details</h2>
+      <app-form-field label="Branch Name (Area)" [control]="form.controls['branchName']" placeholder="Enter branch name" required></app-form-field>
+      <div class="actions-row">
+        <button class="btn btn-ghost" type="button" (click)="cancel()">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save Location</button>
+      </div>
+    </form>
+
+    <app-table
+      [colList]="columns"
+      [rowData]="locations"
+      emptyMessage="No locations added yet"
+      [actionFlag]="false"
+      [showDateFilter]="false"
+    ></app-table>
+
+    <div class="center-btn">
+      <a routerLink="/user-creation" class="btn btn-primary" style="background:var(--teal-deep);">Create User</a>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,44 @@
+:host{
+  display:block;
+}
+.sidebar{
+  background:var(--teal-deep);
+  color:#EAF3F1;
+  padding:28px 18px;
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-height:100vh; /* floor so it's never shorter than one viewport even before stretch settles */
+}
+nav.primary{display:flex;flex-direction:column;gap:2px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:var(--radius-s);
+  font-size:14.5px;font-weight:500;color:#C6CBEC;
+  cursor:pointer;transition:background .15s ease, color .15s ease;
+}
+.nav-item svg{flex:none;opacity:0.85;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:#fff;}
+.nav-item.active{background:rgba(232,163,61,0.16);color:#fff;position:relative;}
+.nav-item.active::before{
+  content:"";position:absolute;left:-18px;top:8px;bottom:8px;width:3px;
+  background:var(--amber);border-radius:2px;
+}
+.nav-sub{margin:2px 0 8px 40px;display:flex;flex-direction:column;gap:1px;}
+.nav-sub a{
+  padding:7px 10px;font-size:13.5px;color:#9CA3D8;border-radius:var(--radius-s);
+}
+.nav-sub a:hover{color:#fff;background:rgba(255,255,255,0.05);}
+.nav-sub a.current{color:#fff;font-weight:600;background:rgba(255,255,255,0.06);}
+.nav-badge{
+  display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+  padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:10.5px;
+  font-weight:700;margin-left:auto;
+}
+.sidebar-foot{margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);}
+
+@media (max-width: 860px){
+  /* Hide the whole host, not just the inner div — otherwise the empty host
+     still reserves its flex-basis width in .app's flex row on mobile. */
+  :host{display:none;}
+}

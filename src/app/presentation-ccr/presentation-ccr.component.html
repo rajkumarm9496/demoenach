@@ -1,0 +1,96 @@
+<div class="app">
+  <app-sidebar active="presentation"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Customer Collection Request"></app-header>
+    <div class="breadcrumb"><a routerLink="/presentation-notification" style="color:inherit;">Mandate presentation</a> <span class="cur">/ Customer Collection Request</span></div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="h2">Customer Collection Request</div>
+          <div class="h2-sub">Review and act on customer requests to reschedule collection</div>
+        </div>
+      </div>
+
+      <p class="ccr-desc">When a customer can't pay the full EMI on the due date, they can ask to collect a smaller amount on a different date instead of the original mandate. Review each request below and approve or reject it — approving updates the collection for that customer; rejecting keeps the original mandate as is.</p>
+
+      <div class="pill-tabs">
+        <button class="pill-tab" [class.active]="activeFilter === 'all'" type="button" (click)="setFilter('all')">All</button>
+        <button class="pill-tab" [class.active]="activeFilter === 'pending'" type="button" (click)="setFilter('pending')">Pending</button>
+        <button class="pill-tab" [class.active]="activeFilter === 'approved'" type="button" (click)="setFilter('approved')">Approved</button>
+        <button class="pill-tab" [class.active]="activeFilter === 'rejected'" type="button" (click)="setFilter('rejected')">Rejected</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="f-search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="Search by customer name or application ID…" [(ngModel)]="search">
+        </div>
+        <div class="f-date-range">
+          <input type="date" title="From date" [(ngModel)]="fromDate">
+          <span>to</span>
+          <input type="date" title="To date" [(ngModel)]="toDate">
+        </div>
+        <div class="icon-btn" title="Download">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v13m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Customer name</th>
+            <th>Application ID</th>
+            <th>Original mandate</th>
+            <th>Requested date</th>
+            <th>Requested amount</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of filteredRecords">
+            <td data-label="Customer name" class="cust">{{ r.customer }}</td>
+            <td data-label="Application ID"><span class="app-id">{{ r.appId }}</span></td>
+            <td data-label="Original mandate">
+              <div class="orig-cell">
+                <span class="amount">{{ r.origAmount }}</span>
+                <span class="sub">Due {{ r.origDue }}</span>
+              </div>
+            </td>
+            <td data-label="Requested date">{{ formatReqDate(r.reqDate) }}</td>
+            <td data-label="Requested amount"><span class="amount">{{ r.reqAmount }}</span></td>
+            <td data-label="Reason">{{ r.reason }}</td>
+            <td data-label="Status">
+              <span class="badge" [class.pending]="r.status === 'pending'" [class.approved]="r.status === 'approved'" [class.rejected]="r.status === 'rejected'">
+                <span class="dot"></span>{{ statusLabel(r.status) }}
+              </span>
+            </td>
+            <td data-label="Action">
+              <div class="row-actions" *ngIf="r.status === 'pending'; else doneLabel">
+                <button class="btn-approve" type="button" (click)="updateStatus(r, 'approved')">Approve</button>
+                <button class="btn-reject" type="button" (click)="updateStatus(r, 'rejected')">Reject</button>
+              </div>
+              <ng-template #doneLabel>
+                <span class="done-label">{{ statusLabel(r.status) }}</span>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="empty" *ngIf="!filteredRecords.length">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <div class="e-title">No requests found</div>
+        <div class="e-sub">Try adjusting your filters or date range</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" [class.show]="toastShown">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+  <span>{{ toastMsg }}</span>
+</div>

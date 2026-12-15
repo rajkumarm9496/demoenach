@@ -1,0 +1,34 @@
+<div class="modal-overlay top-sheet" [class.open]="overlay.changePasswordOpen()">
+  <div class="modal-card" style="max-width:400px;">
+    <div class="modal-close" (click)="close()">✕</div>
+    <h2 class="modal-title">Change Password</h2>
+
+    <form [formGroup]="form" (ngSubmit)="sendOtp()">
+      <div class="pw-field">
+        <input [type]="oldPasswordVisible ? 'text' : 'password'" formControlName="oldPassword" placeholder="Old Password" [class.invalid]="errorFor(form.controls['oldPassword'])">
+        <span class="pw-eye" [style.opacity]="oldPasswordVisible ? 1 : 0.6" (click)="toggleVisibility('old')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="21" x2="21" y2="3"/></svg>
+        </span>
+      </div>
+      <div class="field-error" *ngIf="errorFor(form.controls['oldPassword'])">{{ errorFor(form.controls['oldPassword']) }}</div>
+
+      <div class="pw-field">
+        <input [type]="newPasswordVisible ? 'text' : 'password'" formControlName="newPassword" placeholder="New Password" [class.invalid]="errorFor(form.controls['newPassword'])">
+        <span class="pw-eye" [style.opacity]="newPasswordVisible ? 1 : 0.6" (click)="toggleVisibility('new')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="21" x2="21" y2="3"/></svg>
+        </span>
+      </div>
+      <div class="field-error" *ngIf="errorFor(form.controls['newPassword'])">{{ errorFor(form.controls['newPassword']) }}</div>
+
+      <div class="pw-field">
+        <input [type]="confirmPasswordVisible ? 'text' : 'password'" formControlName="confirmPassword" placeholder="Confirm New Password" [class.invalid]="errorFor(form.controls['confirmPassword'])">
+        <span class="pw-eye" [style.opacity]="confirmPasswordVisible ? 1 : 0.6" (click)="toggleVisibility('confirm')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="21" x2="21" y2="3"/></svg>
+        </span>
+      </div>
+      <div class="field-error" *ngIf="errorFor(form.controls['confirmPassword'])">{{ errorFor(form.controls['confirmPassword']) }}</div>
+
+      <button class="pw-submit" type="submit">Send OTP</button>
+    </form>
+  </div>
+</div>

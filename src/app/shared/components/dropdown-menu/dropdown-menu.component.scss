@@ -1,0 +1,15 @@
+.dd-wrap{position:relative;display:inline-block;}
+.dd-trigger{
+  width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;color:var(--ink-soft);cursor:pointer;
+}
+.dd-trigger:hover{background:var(--teal-tint);color:var(--teal);border-color:var(--teal-tint);}
+.dd-menu{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:150px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-s);
+  box-shadow:0 12px 30px rgba(20,30,60,0.16);padding:6px;
+}
+.dd-item{
+  padding:9px 12px;font-size:13px;font-weight:500;color:var(--ink);border-radius:6px;cursor:pointer;
+}
+.dd-item:hover{background:var(--teal-tint);color:var(--teal-deep);}

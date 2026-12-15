@@ -1,0 +1,8 @@
+<app-modal [open]="open" [title]="title" size="sm" [closeOnBackdrop]="!loading" (closed)="onCancel()">
+  <p class="confirm-message">{{ message }}</p>
+
+  <div modal-footer>
+    <app-button variant="ghost" [disabled]="loading" (clicked)="onCancel()">{{ cancelLabel }}</app-button>
+    <app-button [variant]="danger ? 'danger' : 'primary'" [loading]="loading" (clicked)="onConfirm()">{{ confirmLabel }}</app-button>
+  </div>
+</app-modal>

@@ -1,0 +1,45 @@
+<div class="app">
+  <app-sidebar active="merchant"></app-sidebar>
+
+  <main>
+    <app-header [pageTitle]="pageTitle"></app-header>
+    <div class="breadcrumb"><a routerLink="/merchant-view" style="color:inherit;">Merchant details</a> <span class="cur">{{ breadcrumbCurrent }}</span></div>
+
+    <form class="card wizard" [formGroup]="form" (ngSubmit)="submit()">
+      <p class="intro">Create your merchant to get started.</p>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-title">Merchant information</div>
+          <div class="row-sub">Provide your merchant basic information.</div>
+        </div>
+        <div class="field-grid">
+          <app-form-field label="Select merchant type" type="select" [control]="form.controls['merchantType']" [options]="merchantTypeOptions" placeholder="Select the merchant type" required></app-form-field>
+          <app-form-field label="Utility code" [control]="form.controls['utilityCode']" placeholder="Utility code"></app-form-field>
+          <app-form-field label="Name" [control]="form.controls['name']" placeholder="Registered name" required></app-form-field>
+          <app-form-field label="Contact name" [control]="form.controls['contactName']" placeholder="Contact name"></app-form-field>
+          <app-form-field label="Email" type="email" [control]="form.controls['email']" placeholder="Email" full></app-form-field>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-head">
+          <div class="row-title">Sponsor information</div>
+          <div class="row-sub">Provide your merchant sponsor information.</div>
+        </div>
+        <div class="field-grid">
+          <app-form-field label="Sponsor bank code" [control]="form.controls['sponsorBankCode']" placeholder="Sponsor bank code" required></app-form-field>
+          <app-form-field label="Sponsor name" [control]="form.controls['sponsorName']" placeholder="Sponsor name" required></app-form-field>
+          <app-form-field label="Sponsor A/c no" [control]="form.controls['sponsorAcNo']" placeholder="Sponsor A/c no" required></app-form-field>
+          <app-form-field label="Sponsor IFSC" [control]="form.controls['sponsorIfsc']" placeholder="Sponsor IFSC" required></app-form-field>
+          <app-form-field label="Remarks" type="textarea" [control]="form.controls['remarks']" placeholder="Please enter remarks" full></app-form-field>
+        </div>
+      </div>
+
+      <div class="actions align-end">
+        <a class="btn btn-ghost" routerLink="/merchant-view">Cancel</a>
+        <button class="btn btn-primary" type="submit" style="margin-left:12px;">{{ submitLabel }}</button>
+      </div>
+    </form>
+  </main>
+</div>

@@ -1,0 +1,41 @@
+<div class="modal-overlay top-sheet" [class.open]="overlay.serviceRequestOpen()">
+  <div class="modal-card">
+    <div class="modal-close" (click)="close()">✕</div>
+    <h2 class="modal-title">Create a service request</h2>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="sr-field">
+        <div class="sr-field-wrap" [class.open]="issueMenuOpen">
+          <label class="sr-label">Select an issue <span class="req">*</span></label>
+          <div class="sr-select" [class.invalid]="errorFor(form.controls['issue'])" (click)="toggleIssueMenu($event)">
+            <span>{{ form.controls['issue'].value || 'Select an issue' }}</span>
+            <span class="chev">▾</span>
+          </div>
+          <div class="sr-select-menu">
+            <div class="opt" *ngFor="let issue of issueOptions" (click)="selectIssue(issue)">{{ issue }}</div>
+          </div>
+        </div>
+        <div class="field-error" *ngIf="errorFor(form.controls['issue'])">{{ errorFor(form.controls['issue']) }}</div>
+      </div>
+
+      <div class="sr-field">
+        <label class="sr-label">Feedback <span class="req">*</span></label>
+        <textarea class="sr-textarea" formControlName="feedback" placeholder="Please specify if others" [class.invalid]="errorFor(form.controls['feedback'])"></textarea>
+        <div class="field-error" *ngIf="errorFor(form.controls['feedback'])">{{ errorFor(form.controls['feedback']) }}</div>
+      </div>
+
+      <div class="sr-field">
+        <label class="sr-label">Mobile Number <span class="req">*</span></label>
+        <input class="sr-input" type="text" formControlName="mobileNumber" [class.invalid]="errorFor(form.controls['mobileNumber'])">
+        <div class="field-error" *ngIf="errorFor(form.controls['mobileNumber'])">{{ errorFor(form.controls['mobileNumber']) }}</div>
+      </div>
+
+      <button class="sr-submit" type="submit">Submit</button>
+    </form>
+
+    <div class="sr-note">
+      <b>*For any support related issues during non-working hours please raise a ticket.</b>
+      <p>Our team will get back to you at the start of the buisness hours next day, or our team will get back to you at the start of the buisness hour morning.</p>
+    </div>
+  </div>
+</div>

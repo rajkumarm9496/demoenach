@@ -1,0 +1,147 @@
+<div class="field" [class.full]="full" [class.field-checkbox]="type === 'checkbox'">
+
+  <!-- ================= CHECKBOX ================= -->
+  <ng-container *ngIf="type === 'checkbox'; else notCheckbox">
+    <label class="checkbox-row">
+      <input type="checkbox" [formControl]="control" [class.invalid]="errorMessage">
+      <span>{{ message || label }}</span>
+    </label>
+    <div class="field-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  </ng-container>
+
+  <ng-template #notCheckbox>
+    <label *ngIf="label">{{ label }} <span class="req" *ngIf="required">*</span></label>
+
+    <!-- ================= READ-ONLY / VIEW MODE ================= -->
+    <ng-container *ngIf="disableEdit; else editable">
+      <div class="static-display" [class.dashed]="dashedBorder" [class.currency]="type === 'currency'">
+        <ng-container *ngIf="type === 'currency'; else plainStatic">{{ control?.value | currency:'INR' }}</ng-container>
+        <ng-template #plainStatic>{{ control?.value || '—' }}</ng-template>
+      </div>
+    </ng-container>
+
+    <ng-template #editable>
+      <div class="input-wrap" [class.has-action]="searchAction || (type === 'password' && passwordToggle)" [class.has-warning]="warning" [class.has-prefix]="prefix">
+
+        <!-- ===== MULTI-SELECT (opens a popup checklist, control value is a string[]) ===== -->
+        <ng-container *ngIf="type === 'multiselect'; else notMultiSelect">
+          <div class="multiselect-box" [class.invalid]="errorMessage" (click)="openMultiSelect()">
+            <span class="ms-summary" [class.placeholder]="!multiSelectSummary">{{ multiSelectSummary || placeholder || 'Select options' }}</span>
+            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+        </ng-container>
+
+        <ng-template #notMultiSelect>
+
+        <!-- ===== SELECT: SEARCHABLE (type-to-filter) ===== -->
+        <ng-container *ngIf="type === 'select' && searchable; else notSearchableSelect">
+          <input
+            type="text"
+            autocomplete="off"
+            [value]="searchText"
+            [placeholder]="placeholder"
+            [class.invalid]="errorMessage"
+            (input)="onSearchInput($any($event.target).value)"
+            (focus)="showDropdown = true"
+            (blur)="hideDropdown()">
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+
+          <div class="dropdown" *ngIf="showDropdown && filteredOptions.length">
+            <div class="dropdown-item" *ngFor="let opt of filteredOptions" (mousedown)="selectOption(opt)">{{ opt.label }}</div>
+          </div>
+          <div class="dropdown" *ngIf="showDropdown && searchText && !filteredOptions.length">
+            <div class="dropdown-empty">No matches</div>
+          </div>
+        </ng-container>
+
+        <!-- ===== SELECT: NORMAL ===== -->
+        <ng-template #notSearchableSelect>
+          <ng-container *ngIf="type === 'select'; else notSelect">
+            <select [formControl]="control" [class.invalid]="errorMessage">
+              <option value="" *ngIf="placeholder">{{ placeholder }}</option>
+              <option *ngFor="let opt of normalizedOptions" [value]="opt.value">{{ opt.label }}</option>
+            </select>
+            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </ng-container>
+        </ng-template>
+
+        <ng-template #notSelect>
+          <textarea
+            *ngIf="type === 'textarea'; else notTextarea"
+            [formControl]="control"
+            [placeholder]="placeholder"
+            [readonly]="readonly"
+            [class.invalid]="errorMessage"></textarea>
+
+          <ng-template #notTextarea>
+            <!-- ===== CURRENCY ===== -->
+            <input
+              *ngIf="type === 'currency'; else notCurrency"
+              type="text"
+              inputmode="decimal"
+              [value]="displayValue"
+              [placeholder]="placeholder"
+              [readonly]="readonly"
+              [class.invalid]="errorMessage"
+              (input)="onCurrencyInput($any($event.target).value)"
+              (focus)="onCurrencyFocus()"
+              (blur)="onCurrencyBlur()">
+
+            <ng-template #notCurrency>
+              <!-- ===== TEXT / EMAIL / PASSWORD / TEL / NUMBER / DATE / MONTH ===== -->
+              <span class="field-prefix" *ngIf="prefix">{{ prefix }}</span>
+              <input
+                [type]="inputType"
+                [formControl]="control"
+                [placeholder]="placeholder"
+                [readonly]="readonly"
+                [attr.maxlength]="maxLength || null"
+                [attr.minlength]="minLength || null"
+                [attr.min]="type === 'date' || type === 'month' ? minDate : null"
+                [attr.max]="type === 'date' || type === 'month' ? maxDate : null"
+                [class.invalid]="errorMessage"
+                [class.uppercase]="uppercase">
+              <span class="password-toggle" *ngIf="type === 'password' && passwordToggle" (click)="togglePasswordVisibility()">
+                <svg *ngIf="!revealed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg *ngIf="revealed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="21" x2="21" y2="3"/></svg>
+              </span>
+            </ng-template>
+          </ng-template>
+        </ng-template>
+
+        </ng-template>
+
+        <!-- ===== SEARCH ACTION ICON ===== -->
+        <span class="search-action" *ngIf="searchAction" (click)="onSearchIconClick()">
+          <svg *ngIf="!searchLoading" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <span class="mini-spinner" *ngIf="searchLoading"></span>
+        </span>
+
+        <!-- ===== WARNING FLAG ===== -->
+        <span class="warning-flag" *ngIf="warning" [attr.title]="warnMessage" [style.right.px]="searchAction ? 34 : 12">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22L12 2zm0 6.5 6.6 11.5H5.4L12 8.5zM11 11h2v5h-2zm0 6h2v2h-2z"/></svg>
+        </span>
+      </div>
+    </ng-template>
+
+    <div class="field-hint" *ngIf="hint && !errorMessage">{{ hint }}</div>
+    <div class="field-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  </ng-template>
+</div>
+
+<!-- Multi-select popup — a real modal instead of a cramped inline dropdown, so it's never
+     squeezed by the width of whatever grid cell this field happens to sit in. -->
+<div class="modal-overlay open" *ngIf="multiSelectOpen">
+  <div class="modal-card ms-popup">
+    <div class="modal-close" (click)="closeMultiSelect()">✕</div>
+    <h2 class="modal-title ms-popup-title">{{ label || placeholder || 'Select options' }}</h2>
+    <div class="ms-popup-list">
+      <label class="ms-popup-item" *ngFor="let opt of normalizedOptions">
+        <input type="checkbox" [checked]="isOptionSelected(opt.value)" (change)="toggleOption(opt.value)">
+        <span>{{ opt.label }}</span>
+      </label>
+      <div class="dropdown-empty" *ngIf="!normalizedOptions.length">No options</div>
+    </div>
+    <button class="btn btn-primary ms-popup-done" type="button" (click)="closeMultiSelect()">Done</button>
+  </div>
+</div>

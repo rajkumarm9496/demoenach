@@ -1,0 +1,175 @@
+<div class="app-table">
+
+  <!-- Toolbar: filter-by + search + upload/download + date range -->
+  <div class="toolbar" *ngIf="showForm">
+    <div class="toolbar-left">
+      <div class="filter-select" *ngIf="showFilter">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <select [value]="filterBy" (change)="onFilterTypeChange($event)">
+          <option *ngFor="let opt of filterOptions" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+      </div>
+
+      <div class="search-input">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Search..." [value]="globalSearch" (input)="onGlobalSearchChange($any($event.target).value)">
+      </div>
+
+      <button class="btn btn-primary" type="button" *ngIf="showUpload" (click)="onClickUpload()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>
+        Upload
+      </button>
+
+      <a class="download-link" *ngIf="showDownload" [href]="downloadUrl" [download]="downloadFileName">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>
+        Download Template
+      </a>
+    </div>
+
+    <form class="date-range" [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="showDateFilter">
+      <div class="date-field">
+        <label>From Date</label>
+        <input type="date" formControlName="fromDate">
+      </div>
+      <div class="date-field">
+        <label>To Date</label>
+        <input type="date" formControlName="toDate">
+      </div>
+      <button class="search-btn" type="submit" title="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th class="chk-col" *ngIf="showCheckboxColumn">
+            <input type="checkbox" [checked]="selectAllChecked" (change)="toggleAllCheckboxes($event)" title="Select all rows">
+          </th>
+          <th *ngFor="let col of colList; let i = index" [ngClass]="getColumnStickyClass(col.label, i)">{{ col.label }}</th>
+          <th class="action-col" *ngIf="actionFlag || showDropDown" [ngClass]="getActionStickyClass()">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="hasRows; else emptyState">
+          <tr *ngFor="let row of paginatedData">
+            <td class="chk-col" *ngIf="showCheckboxColumn">
+              <input
+                type="checkbox"
+                [disabled]="!isRowSelectable(row)"
+                [checked]="isRowSelected(row)"
+                (change)="onRowCheckChange(row, $event)"
+                (click)="$event.stopPropagation()"
+              >
+            </td>
+
+            <td *ngFor="let col of colList; let i = index" [ngClass]="getColumnStickyClass(col.label, i)">
+              <div class="cell-stack">
+                <div class="cell-row" *ngFor="let v of col.value">
+                  <ng-container [ngSwitch]="v.type">
+                    <ng-container *ngSwitchCase="'date'">
+                      <span class="k" *ngIf="v.isLabel">{{ v.label }}</span>
+                      <span class="v">{{ resolve(row, v) ? (resolve(row, v) | date: 'dd-MM-yyyy') : '—' }}</span>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'currency'">
+                      <span class="k" *ngIf="v.isLabel">{{ v.label }}</span>
+                      <span class="v money">{{ resolve(row, v) ? (resolve(row, v) | currency: 'INR') : '—' }}</span>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'url'">
+                      <span class="v link" (click)="onEjectUrl(resolve(row, v))" *ngIf="resolve(row, v); else dash">{{ v.isLabel ? v.label : 'View link' }}</span>
+                      <ng-template #dash><span class="v muted">—</span></ng-template>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'checkbox'">
+                      <input type="checkbox" [checked]="resolve(row, v)" disabled>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'status'">
+                      <app-status-badge class="v" [status]="resolve(row, v)"></app-status-badge>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'chip'">
+                      <span class="v chip">{{ resolve(row, v) }}</span>
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'input'">
+                      <input
+                        type="text"
+                        class="cell-input"
+                        [value]="resolve(row, v)"
+                        (click)="$event.stopPropagation()"
+                        (change)="onCellEdit(row, v.ctrl, $any($event.target).value)"
+                      >
+                    </ng-container>
+                    <ng-container *ngSwitchDefault>
+                      <span class="k" *ngIf="v.isLabel">{{ v.label }}</span>
+                      <span class="v">{{ resolve(row, v) ?? '—' }}</span>
+                    </ng-container>
+                  </ng-container>
+                </div>
+              </div>
+            </td>
+
+            <!-- Inline action buttons -->
+            <td class="action-col" *ngIf="actionFlag && !showDropDown" [ngClass]="getActionStickyClass()">
+              <div class="row-actions">
+                <button class="icon-btn" type="button" *ngIf="canShowAction('EDIT')" [disabled]="isDisabled(row,'EDIT')" (click)="handleAction('EDIT', row)" title="Edit">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                </button>
+                <button class="icon-btn" type="button" *ngIf="canShowAction('VIEW')" [disabled]="isDisabled(row,'VIEW')" (click)="handleAction('VIEW', row)" title="View">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="icon-btn" type="button" *ngIf="canShowAction('SEND')" [disabled]="isDisabled(row,'SEND')" (click)="handleAction('SEND', row)" title="Send">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+                </button>
+                <button class="icon-btn" type="button" *ngIf="canShowAction('CHECK')" [disabled]="isDisabled(row,'CHECK')" (click)="handleAction('CHECK', row)" title="Check status">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                </button>
+                <button class="icon-btn danger" type="button" *ngIf="canShowAction('CANCEL')" [disabled]="isDisabled(row,'CANCEL')" (click)="handleAction('CANCEL', row)" title="Cancel">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                </button>
+                <button class="icon-btn danger" type="button" *ngIf="canShowAction('SUSPEND')" [disabled]="isDisabled(row,'SUSPEND')" (click)="handleAction('SUSPEND', row)" title="Suspend">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 16h.01"/><path d="M10.3 3.9 2.7 17a1.8 1.8 0 0 0 1.6 2.7h15.4a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/></svg>
+                </button>
+                <button class="icon-btn danger" type="button" *ngIf="canShowAction('DELETE')" [disabled]="isDisabled(row,'DELETE')" (click)="handleAction('DELETE', row)" title="Delete">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                </button>
+              </div>
+            </td>
+
+            <!-- Dropdown menu (used instead of inline buttons when showDropDown is true) -->
+            <td class="action-col" *ngIf="showDropDown" [ngClass]="getActionStickyClass()">
+              <app-dropdown-menu [menuItems]="menuItems" (actionSelected)="handleAction($event, row)"></app-dropdown-menu>
+            </td>
+          </tr>
+        </ng-container>
+
+        <ng-template #emptyState>
+          <tr>
+            <td [attr.colspan]="colSpan" class="empty-cell">{{ emptyMessage }}</td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer: bulk action + pagination -->
+  <div class="table-foot">
+    <div class="bulk-bar" *ngIf="showCheckboxColumn && hasSelection">
+      <button class="btn btn-primary" type="button" *ngIf="showBulkUploadButton" (click)="onBulkUpload()">
+        {{ bulkUploadLabel }} ({{ selectedRows.size }})
+      </button>
+      <span class="selected-count">Selected: {{ selectedRows.size }} row(s)</span>
+    </div>
+
+    <div class="pagination">
+      Rows:
+      <select (change)="onRowsPerPageChange($event)">
+        <option *ngFor="let opt of rowsPerPageOption" [value]="opt" [selected]="opt === itemsPerPage">{{ opt }}</option>
+      </select>
+      <span class="nav-arrow" [class.disabled]="currentPage === 1" (click)="prevPage()">Prev</span>
+      <span>{{ currentPage }} / {{ totalPages }}</span>
+      <span class="nav-arrow" [class.disabled]="currentPage === totalPages" (click)="nextPage()">Next</span>
+      <span class="total">Total: {{ totalEntries }}</span>
+    </div>
+  </div>
+</div>

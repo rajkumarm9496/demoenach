@@ -1,0 +1,30 @@
+<div class="app">
+  <app-sidebar active="presentation"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Mandate presentation"></app-header>
+    <div class="breadcrumb"><a routerLink="/presentation-notification" style="color:inherit;">Mandate presentation</a> <span class="cur">/ Presented report</span></div>
+
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="h2">Presented report</div>
+          <div class="h2-sub">Mandates presented to the bank, with their current settlement status</div>
+        </div>
+        <button class="btn btn-outline" type="button" (click)="downloadExcel()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>
+          Download Excel
+        </button>
+      </div>
+
+      <app-table
+        [colList]="columns"
+        [rowData]="records"
+        emptyMessage="No record found — try a different date range or search term"
+        [showDateFilter]="true"
+        [actionFlag]="false"
+        (submitEvent)="onDateSearch($event)"
+      ></app-table>
+    </div>
+  </main>
+</div>

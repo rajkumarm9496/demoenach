@@ -1,0 +1,72 @@
+<div class="app">
+  <app-sidebar active="company"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Company details"></app-header>
+    <div class="breadcrumb"><a routerLink="/company-view" style="color:inherit;">Company details</a> <span class="cur">/ View company</span></div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="h2">View company</div>
+        <div class="h2-sub">Companies registered under your account</div>
+      </div>
+      <a class="btn btn-primary" routerLink="/company-add">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14M5 12h14"/></svg>
+        Add company
+      </a>
+    </div>
+
+    <div class="companies">
+      <div class="co-card" *ngFor="let c of companies">
+        <div class="co-id">{{ pad(c.id) }}</div>
+        <div class="co-body">
+          <div class="co-head">
+            <div>
+              <div class="co-name">{{ c.name }}</div>
+              <span class="co-tag">{{ c.org }}</span>
+            </div>
+            <div class="co-actions">
+              <div class="icon-btn" title="View" (click)="viewCompany(c)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div class="icon-btn" title="Edit" (click)="editCompany(c)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="co-grid">
+            <div class="co-item"><div class="co-label">PAN</div><div class="co-value mono">{{ c.pan }}</div></div>
+            <div class="co-item"><div class="co-label">GST</div><div class="co-value mono">{{ c.gst }}</div></div>
+            <div class="co-item"><div class="co-label">Email</div><div class="co-value">{{ c.email }}</div></div>
+            <div class="co-item"><div class="co-label">Mobile</div><div class="co-value">{{ c.mobile }}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination">
+      Rows:
+      <select><option>5</option></select>
+      <span class="nav-arrow">Prev</span>
+      <span>1 / 1</span>
+      <span class="nav-arrow">Next</span>
+      <span class="total">Total: {{ companies.length }}</span>
+    </div>
+  </main>
+</div>
+
+<!-- View company modal -->
+<div class="modal-overlay" [class.open]="viewCompanyOpen">
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-close" (click)="closeViewCompany()">✕</div>
+    <h2 class="modal-title">Company details</h2>
+    <div class="view-grid" *ngIf="selectedCompany as c">
+      <div><div class="v-label">Company name</div><div class="v-value">{{ c.name }}</div></div>
+      <div><div class="v-label">Organisation type</div><div class="v-value">{{ c.org }}</div></div>
+      <div><div class="v-label">PAN</div><div class="v-value">{{ c.pan }}</div></div>
+      <div><div class="v-label">GST</div><div class="v-value">{{ c.gst }}</div></div>
+      <div><div class="v-label">Registered email</div><div class="v-value">{{ c.email }}</div></div>
+      <div><div class="v-label">Mobile number</div><div class="v-value">{{ c.mobile }}</div></div>
+    </div>
+  </div>
+</div>

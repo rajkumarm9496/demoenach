@@ -1,0 +1,148 @@
+<div class="app">
+  <app-sidebar active="dashboard"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Dashboard" [showPoweredByLabel]="true"></app-header>
+
+    <div class="filters">
+      <div class="select-wrap" [class.open]="bankDropdownOpen" style="min-width:260px;">
+        <div class="select" (click)="toggleBankDropdown($event)">
+          <span>{{ selectedBankAccount }}</span>
+          <span class="chev">▾</span>
+        </div>
+        <div class="dropdown-menu">
+          <div
+            class="dropdown-item"
+            *ngFor="let account of bankAccounts"
+            [class.selected]="account === selectedBankAccount"
+            (click)="selectBankAccount(account)">
+            <span class="check">✓</span>{{ account }}
+          </div>
+        </div>
+      </div>
+      <div class="select-wrap" [class.open]="businessTypeOpen">
+        <div class="select" (click)="toggleBusinessTypeDropdown($event)">
+          <span>{{ selectedBusinessType }}</span>
+          <span class="chev">▾</span>
+        </div>
+        <div class="dropdown-menu">
+          <div class="dropdown-item placeholder">Select the Business Type</div>
+          <div
+            class="dropdown-item"
+            *ngFor="let type of businessTypes"
+            [class.selected]="type === selectedBusinessType"
+            (click)="selectBusinessType(type)">
+            <span class="check">✓</span>{{ type }}
+          </div>
+        </div>
+      </div>
+      <div class="select-wrap align-right" [class.open]="dateRangeOpen" style="margin-left:auto;">
+        <div class="select narrow" (click)="toggleDateRangeDropdown($event)">
+          <span>{{ selectedDateRange }}</span>
+          <span class="chev">▾</span>
+        </div>
+        <div class="dropdown-menu">
+          <div
+            class="dropdown-item"
+            *ngFor="let range of dateRanges"
+            [class.selected]="range === selectedDateRange"
+            (click)="selectDateRange(range)">
+            <span class="check">✓</span>{{ range }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="metric-head">
+        <div class="metric-label">{{ stats.metricLabel }}</div>
+      </div>
+      <div class="metric-value-row">
+        <div class="metric-value display">{{ stats.metricValue }}</div>
+        <div class="delta-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l7-7 7 7M12 19V6"/></svg>
+          <span>{{ stats.delta }}</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <svg class="chart" [attr.viewBox]="chartViewBox" preserveAspectRatio="none">
+          <ng-container *ngFor="let line of gridLines">
+            <line class="grid-line" [attr.x1]="34" [attr.y1]="line.y" [attr.x2]="gridRightX" [attr.y2]="line.y"/>
+            <text class="axis-label" x="0" [attr.y]="line.y + 4">{{ line.value }}</text>
+          </ng-container>
+          <rect
+            *ngFor="let bar of bars"
+            [class]="bar.peak ? 'bar peak' : 'bar'"
+            [attr.x]="bar.x" [attr.y]="bar.y"
+            [attr.width]="bar.width" [attr.height]="bar.height"
+            rx="2.5"/>
+          <text
+            *ngFor="let label of dayLabels"
+            class="axis-label" [attr.x]="label.x" [attr.y]="chartBottomY" text-anchor="middle">{{ label.day }}</text>
+        </svg>
+      </div>
+      <div class="chart-note">
+        <span class="dot teal"></span> Daily requests
+        <span class="dot amber" style="margin-left:14px;"></span> Highest-volume day
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Mandate lifecycle — today</div>
+          <div class="panel-sub">Every request moves left to right; rejections branch off the stage where they happened</div>
+        </div>
+      </div>
+
+      <div class="lifecycle">
+        <div class="stage">
+          <div class="stage-connector"></div>
+          <div class="stage-index">01</div>
+          <div class="stage-amount display">{{ formatINR(stats.stages.s01) }}</div>
+          <div class="stage-label">Total request</div>
+        </div>
+        <div class="stage">
+          <div class="stage-connector"></div>
+          <div class="stage-index">02</div>
+          <div class="stage-amount display">{{ formatINR(stats.stages.s02) }}</div>
+          <div class="stage-label">Pending approval</div>
+        </div>
+        <div class="stage">
+          <div class="stage-connector"></div>
+          <div class="stage-index">03</div>
+          <div class="stage-amount display">{{ formatINR(stats.stages.s03) }}</div>
+          <div class="stage-label">Approved by checker</div>
+          <div class="branch">
+            <div class="branch-row"><span class="branch-dot"></span><span class="amt">{{ formatINR(stats.stages.b03) }}</span><span class="lab">rejected by checker</span></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-connector"></div>
+          <div class="stage-index">04</div>
+          <div class="stage-amount display">{{ formatINR(stats.stages.s04) }}</div>
+          <div class="stage-label">Awaited bank</div>
+          <div class="branch">
+            <div class="branch-row"><span class="branch-dot"></span><span class="amt">{{ formatINR(stats.stages.b04) }}</span><span class="lab">rejected by bank</span></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-connector"></div>
+          <div class="stage-index">05</div>
+          <div class="stage-amount display">{{ formatINR(stats.stages.s05) }}</div>
+          <div class="stage-label">Awaiting NPCI / DB</div>
+          <div class="branch">
+            <div class="branch-row"><span class="branch-dot"></span><span class="amt">{{ formatINR(stats.stages.b05a) }}</span><span class="lab">rejected by NPCI</span></div>
+            <div class="branch-row"><span class="branch-dot"></span><span class="amt">{{ formatINR(stats.stages.b05b) }}</span><span class="lab">rejected by DB</span></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-index" style="background:var(--amber-tint);color:#8A5A15;border-color:#EFD3A0;">06</div>
+          <div class="stage-amount display">{{ formatINR(stats.stages.s06) }}</div>
+          <div class="stage-label">Completed</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

@@ -1,0 +1,93 @@
+<div class="app">
+  <app-sidebar active="services"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="User Creation"></app-header>
+    <div class="breadcrumb">User Creation</div>
+
+    <form [formGroup]="form">
+      <app-form-field
+        label="Location Details"
+        type="select"
+        [control]="form.controls['location']"
+        [options]="locationOptions"
+        placeholder="Select the location"
+        required
+        class="location-field"
+      ></app-form-field>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">User Creation</h2>
+          <button class="btn btn-primary btn-sm" type="button" (click)="addUserRow()">+ Add User</button>
+        </div>
+
+        <div class="new-user-grid" formArrayName="rows">
+          <div class="grid-head">
+            <span>User Name</span><span>Email ID</span><span>Mobile</span><span>Role</span><span>Permissions</span><span>Actions</span>
+          </div>
+          <div class="grid-row" *ngFor="let row of newUserRows.controls; let i = index" [formGroupName]="i">
+            <app-form-field [control]="row.get('name')" placeholder="User Name"></app-form-field>
+            <app-form-field [control]="row.get('email')" placeholder="E-mail"></app-form-field>
+            <app-form-field [control]="row.get('mobile')" placeholder="Mobile No"></app-form-field>
+            <app-form-field type="select" [control]="row.get('role')" [options]="roleOptions"></app-form-field>
+            <app-form-field type="multiselect" [control]="row.get('permissions')" [options]="permissionOptionsFor(row.get('role')?.value)" placeholder="Select permissions"></app-form-field>
+            <div class="icon-btn danger" (click)="removeUserRow(i)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6h12z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn btn-ghost" type="button" (click)="cancelNewUsers()">Cancel</button>
+          <button class="btn btn-primary" type="button" (click)="generateOtp()">Generate OTP</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Registered Users</h2>
+        <button class="btn btn-ghost btn-sm" type="button">&#8681; Export</button>
+      </div>
+
+      <app-table
+        [colList]="registeredColumns"
+        [rowData]="registeredUsers"
+        emptyMessage="No registered users"
+        [action]="registeredActions"
+        [showDateFilter]="false"
+        (ejectActionType)="onActionType($event)"
+      ></app-table>
+    </div>
+  </main>
+</div>
+
+<!-- Edit registered user modal -->
+<div class="modal-overlay top-sheet" [class.open]="editUserModalOpen">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-close" (click)="closeEditUserModal()">✕</div>
+    <h2 class="modal-title">Edit user</h2>
+    <form [formGroup]="editUserForm" (ngSubmit)="saveEditUser()">
+      <app-form-field label="User name" [control]="editUserForm.controls['name']" required></app-form-field>
+      <app-form-field label="Email" [control]="editUserForm.controls['email']" required></app-form-field>
+      <app-form-field label="Mobile" [control]="editUserForm.controls['mobile']" required></app-form-field>
+      <app-form-field label="Role" type="select" [control]="editUserForm.controls['role']" [options]="roleOptions" required></app-form-field>
+      <app-form-field label="Permissions" type="multiselect" [control]="editUserForm.controls['modules']" [options]="permissionOptionsFor(editUserForm.controls['role'].value)" placeholder="Select permissions"></app-form-field>
+      <div class="edit-actions">
+        <div class="btn-ghost" (click)="closeEditUserModal()">Cancel</div>
+        <button class="btn-save" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-confirmation-dialog
+  [open]="deleteConfirmOpen"
+  title="Delete user"
+  [message]="deleteConfirmMessage"
+  danger
+  confirmLabel="Delete"
+  (confirmed)="onConfirmDeleteUser()"
+  (cancelled)="closeDeleteConfirm()"
+></app-confirmation-dialog>

@@ -1,0 +1,99 @@
+<div class="app">
+  <app-sidebar active="merchant"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Merchant details"></app-header>
+    <div class="breadcrumb"><a routerLink="/merchant-view" style="color:inherit;">Merchant details</a> <span class="cur">/ View merchant</span></div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="h2">View merchant</div>
+        <div class="h2-sub">Merchants onboarded under your account</div>
+      </div>
+      <a class="btn btn-primary" routerLink="/merchant-add">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14M5 12h14"/></svg>
+        Add merchant
+      </a>
+    </div>
+
+    <div class="merchants">
+      <div class="m-card" *ngFor="let m of merchants">
+        <div class="m-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9 12 4l9 5v2H3z"/><path d="M5 11v8M19 11v8M9 11v8M15 11v8"/></svg>
+        </div>
+        <div class="m-body">
+          <div class="m-head">
+            <div>
+              <div class="m-name">{{ m.merchantName }}</div>
+              <div class="m-tags">
+                <span class="tag type">{{ m.merchantType }}</span>
+                <span class="tag status" [class.active]="m.status === 'active'">{{ m.statusLabel }}</span>
+              </div>
+            </div>
+            <div class="m-actions">
+              <div class="icon-btn" title="View" (click)="viewMerchant(m)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div class="icon-btn" title="Edit" (click)="editMerchant(m)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-label">Contact</div>
+          <div class="m-grid">
+            <div class="m-item"><div class="m-label">Registered name</div><div class="m-value">{{ m.name }}</div></div>
+            <div class="m-item"><div class="m-label">Email</div><div class="m-value" [class.muted]="!m.email">{{ m.email || 'Not provided' }}</div></div>
+            <div class="m-item"><div class="m-label">Mobile</div><div class="m-value">{{ m.mobile }}</div></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-label">Settlement bank</div>
+          <div class="m-grid">
+            <div class="m-item"><div class="m-label">Bank name</div><div class="m-value">{{ m.bankName }}</div></div>
+            <div class="m-item"><div class="m-label">Bank A/C no</div><div class="m-value mono">{{ m.bankAcNo }}</div></div>
+            <div class="m-item"><div class="m-label">IFSC</div><div class="m-value mono">{{ m.ifsc }}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination">
+      Rows:
+      <select><option>5</option></select>
+      <span class="nav-arrow">Prev</span>
+      <span>1 / 1</span>
+      <span class="nav-arrow">Next</span>
+      <span class="total">Total: {{ merchants.length }}</span>
+    </div>
+  </main>
+</div>
+
+<!-- View merchant modal -->
+<div class="modal-overlay" [class.open]="viewMerchantOpen">
+  <div class="modal-card" style="max-width:480px;">
+    <div class="modal-close" (click)="closeViewMerchant()">✕</div>
+    <h2 class="modal-title">Merchant details</h2>
+    <ng-container *ngIf="selectedMerchant as m">
+      <div class="view-section">Merchant</div>
+      <div class="view-grid">
+        <div><div class="v-label">Merchant name</div><div class="v-value">{{ m.merchantName }}</div></div>
+        <div><div class="v-label">Merchant type</div><div class="v-value">{{ m.merchantType }}</div></div>
+        <div><div class="v-label">Status</div><div class="v-value">{{ m.statusLabel }}</div></div>
+      </div>
+      <div class="view-section">Contact</div>
+      <div class="view-grid">
+        <div><div class="v-label">Registered name</div><div class="v-value">{{ m.name }}</div></div>
+        <div><div class="v-label">Email</div><div class="v-value">{{ m.email || 'Not provided' }}</div></div>
+        <div><div class="v-label">Mobile</div><div class="v-value">{{ m.mobile }}</div></div>
+      </div>
+      <div class="view-section">Settlement bank</div>
+      <div class="view-grid">
+        <div><div class="v-label">Bank name</div><div class="v-value">{{ m.bankName }}</div></div>
+        <div><div class="v-label">Bank A/C no</div><div class="v-value">{{ m.bankAcNo }}</div></div>
+        <div><div class="v-label">IFSC</div><div class="v-value">{{ m.ifsc }}</div></div>
+      </div>
+    </ng-container>
+  </div>
+</div>

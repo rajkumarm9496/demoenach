@@ -1,0 +1,112 @@
+:host{display:block;min-width:0;}
+
+.field{display:flex;flex-direction:column;gap:7px;}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-soft);display:flex;gap:4px;}
+.req{color:var(--teal);}
+
+.input-wrap{position:relative;display:flex;align-items:center;}
+.input-wrap.has-action input, .input-wrap.has-warning input{padding-right:36px;}
+.input-wrap.has-action.has-warning input{padding-right:58px;}
+.input-wrap.has-prefix input{padding-left:40px;}
+input:not([type='checkbox']), select, textarea{
+  width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius-s);
+  font-family:'IBM Plex Sans';font-size:14px;color:var(--ink);background:var(--surface);
+  appearance:none;transition:border-color .15s ease, box-shadow .15s ease;
+}
+textarea{resize:vertical;min-height:76px;}
+input::placeholder, textarea::placeholder{color:var(--ink-faint);}
+input:focus, select:focus, textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-tint);}
+input:read-only, input:disabled, select:disabled{background:var(--teal-tint);color:var(--teal-deep);font-weight:600;border-color:transparent;-webkit-text-fill-color:var(--teal-deep);opacity:1;}
+input.uppercase{text-transform:uppercase;}
+select{padding-right:34px;}
+.select-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink-faint);pointer-events:none;}
+
+input.invalid, select.invalid, textarea.invalid{border-color:var(--red);}
+input.invalid:focus, select.invalid:focus, textarea.invalid:focus{box-shadow:0 0 0 3px var(--red-tint);}
+
+.field-error{font-size:11.5px;color:var(--red);font-weight:500;}
+.field-hint{font-size:11.5px;color:var(--ink-faint);}
+
+/* ---- Checkbox ---- */
+.field-checkbox{gap:4px;}
+.checkbox-row{
+  display:flex;align-items:flex-start;gap:8px;cursor:pointer;
+  font-size:13px;font-weight:400;color:var(--ink);
+}
+.checkbox-row input[type='checkbox']{
+  width:16px;height:16px;flex:0 0 16px;margin-top:1px;accent-color:var(--teal);cursor:pointer;
+}
+.checkbox-row input[type='checkbox'].invalid{outline:1px solid var(--red);}
+
+/* ---- Read-only / view mode ---- */
+.static-display{
+  width:100%;padding:11px 13px;border-radius:var(--radius-s);
+  font-size:14px;font-weight:600;color:var(--teal-deep);background:var(--teal-tint);
+  border:1px solid transparent;
+}
+.static-display.dashed{
+  background:transparent;border:1px dashed var(--border);color:var(--ink-soft);font-weight:500;
+}
+.static-display.currency{text-align:right;}
+
+/* ---- Searchable select dropdown ---- */
+.dropdown{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-s);
+  box-shadow:0 8px 24px rgba(16,36,31,.12);max-height:224px;overflow:auto;
+}
+.dropdown-item{padding:9px 13px;font-size:13.5px;color:var(--ink);cursor:pointer;}
+.dropdown-item:hover{background:var(--teal-tint);color:var(--teal-deep);}
+.dropdown-empty{padding:9px 13px;font-size:13px;color:var(--ink-faint);}
+
+/* ---- Search action icon ---- */
+.search-action{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;color:var(--ink-faint);cursor:pointer;
+}
+.search-action:hover{color:var(--teal);}
+.mini-spinner{
+  width:14px;height:14px;border:2px solid var(--teal-tint);border-top-color:var(--teal);
+  border-radius:50%;display:inline-block;animation:form-field-spin .7s linear infinite;
+}
+@keyframes form-field-spin{to{transform:rotate(360deg);}}
+
+/* ---- Fixed prefix (e.g. "+91") ---- */
+.field-prefix{
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  color:var(--ink-soft);font-size:14px;font-weight:500;pointer-events:none;
+}
+
+/* ---- Password show/hide toggle ---- */
+.password-toggle{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;color:var(--ink-faint);cursor:pointer;
+}
+.password-toggle:hover{color:var(--teal);}
+
+/* ---- Warning flag ---- */
+.warning-flag{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--warning);cursor:help;display:flex;align-items:center;
+}
+
+/* ---- Multi-select (checkbox dropdown) ---- */
+.multiselect-box{
+  width:100%;min-height:44px;padding:11px 34px 11px 13px;border:1px solid var(--border);border-radius:var(--radius-s);
+  font-family:'IBM Plex Sans';font-size:14px;color:var(--ink);background:var(--surface);
+  cursor:pointer;display:flex;align-items:center;position:relative;
+}
+.multiselect-box:hover{border-color:var(--ink-faint);}
+.multiselect-box.invalid{border-color:var(--red);}
+.ms-summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ms-summary.placeholder{color:var(--ink-faint);}
+/* ---- Multi-select popup modal ---- */
+.ms-popup{max-width:420px;}
+.ms-popup-title{font-size:17px;margin-bottom:16px;}
+.ms-popup-list{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;}
+.ms-popup-item{
+  display:flex;align-items:center;gap:11px;padding:11px 6px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--ink);
+}
+.ms-popup-item:hover{background:var(--teal-tint);}
+.ms-popup-item input[type='checkbox']{width:17px;height:17px;accent-color:var(--teal);cursor:pointer;flex:none;}
+.ms-popup-done{width:100%;justify-content:center;margin-top:18px;}

@@ -1,0 +1,22 @@
+<div
+  class="app-modal-overlay"
+  [class.open]="open"
+  #backdrop
+  (click)="onBackdropClick($event, backdrop)"
+>
+  <div class="app-modal-card" [style.maxWidth]="maxWidth" role="dialog" aria-modal="true" [attr.aria-label]="title || null">
+    <button type="button" class="app-modal-close" (click)="close()" aria-label="Close">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/></svg>
+    </button>
+
+    <h2 class="app-modal-title" *ngIf="title">{{ title }}</h2>
+
+    <div class="app-modal-body">
+      <ng-content></ng-content>
+    </div>
+
+    <div class="app-modal-footer">
+      <ng-content select="[modal-footer]"></ng-content>
+    </div>
+  </div>
+</div>

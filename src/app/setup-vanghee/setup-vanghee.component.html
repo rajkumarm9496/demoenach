@@ -1,0 +1,26 @@
+<div class="app">
+  <app-sidebar active="services"></app-sidebar>
+
+  <main>
+    <app-header pageTitle="Setup Vanghee 2.0"></app-header>
+    <div class="breadcrumb">Services / Setup Vanghee 2.0</div>
+
+    <div class="card wizard">
+      <p class="intro">Link your existing company to the new Vanghee platform to continue.</p>
+      <div class="two-col">
+        <app-form-field label="Group ID" [control]="groupIdControl" disableEdit dashedBorder></app-form-field>
+        <app-form-field label="Role" [control]="roleControl" disableEdit dashedBorder></app-form-field>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay open" *ngIf="setupModalOpen">
+  <div class="modal-card setup-modal">
+    <div class="modal-close" (click)="closeSetupModal()">✕</div>
+    <h2 class="setup-modal-title">Set-up with Vanghee</h2>
+    <div class="setup-modal-divider"></div>
+    <app-form-field label="Company ID" [control]="companyIdControl" placeholder="Enter your company ID" required></app-form-field>
+    <button class="btn btn-primary setup-submit" type="button" (click)="submitSetup()">Submit</button>
+  </div>
+</div>

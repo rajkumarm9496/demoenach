@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="app-icon-btn"
+  [class]="'tone-' + tone + ' size-' + size"
+  [class.solid]="solid"
+  [disabled]="disabled || loading"
+  [attr.aria-label]="ariaLabel"
+  [attr.aria-busy]="loading || null"
+  [title]="ariaLabel"
+  (click)="onClick($event)"
+>
+  <span class="spinner" *ngIf="loading" aria-hidden="true"></span>
+  <ng-content *ngIf="!loading"></ng-content>
+</button>
